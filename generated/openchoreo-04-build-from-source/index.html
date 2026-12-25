@@ -368,7 +368,7 @@ spec:
 <li><strong>建置狀態與版本審計</strong>：表格清晰列出 Run 名稱、狀態徽章（如綠色 <code>Succeeded</code> 或藍色 <code>Running</code>）、關聯 commit 與建置耗時。</li>
 </ul>
 <h2 is-upgraded>原生管線步驟與即時日誌視圖</h2>
-<p>點選表格中的任一筆 Run 紀錄，OpenChoreo 會進入專屬的管線執行詳情頁面 (<code>/workflows/run/<run-id></code>)：</p>
+<p>點選表格中的任一筆 Run 紀錄，OpenChoreo 會進入專屬的管線執行詳情頁面 (<code>/workflows/run/&lt;run-id&gt;</code>)：</p>
 <p class="image-container"><img alt="OpenChoreo 原生管線四步驟與終端即時日誌視圖" src="img/7034a83947a6a754.png"></p>
 <p>開發者可以展開任一步驟的卡片（如 <code>checkout-source</code>、<code>build-image</code>、<code>publish-image</code>、<code>generate-workload-cr</code>），直接在瀏覽器即時閱讀終端日誌（包括 Podman 編譯輸出或平台產生 Workload CR 的過程），完全不需要下指令 <code>kubectl logs</code>。</p>
 <h2 is-upgraded>看底層的 Argo Workflow</h2>
@@ -396,7 +396,7 @@ kubectl get pods -n workflows-default
 </td><td colspan="1" rowspan="1"><p>產生 Workload,把新映像接到 Component</p>
 </td></tr>
 </table>
-<p>Negative : <strong>第一次建置會比較久</strong>。<code>build-image</code> 需要拉取約數百 MB 的 <code>podman-runner</code> 映像,網路慢時 Pod 會停在 <code>PodInitializing</code>(實測在慢速網路下約 30 分鐘,在快速網路下通常幾分鐘)。可以用 <code>kubectl describe pod -n workflows-default <pod></code> 看 <code>Pulling image</code> 事件確認是不是在下載。</p>
+<p>Negative : <strong>第一次建置會比較久</strong>。<code>build-image</code> 需要拉取約數百 MB 的 <code>podman-runner</code> 映像,網路慢時 Pod 會停在 <code>PodInitializing</code>(實測在慢速網路下約 30 分鐘,在快速網路下通常幾分鐘)。可以用 <code>kubectl describe pod -n workflows-default &lt;pod&gt;</code> 看 <code>Pulling image</code> 事件確認是不是在下載。</p>
 
 
       </google-codelab-step>

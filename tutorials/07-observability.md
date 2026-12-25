@@ -82,7 +82,7 @@ Duration: 10
 | 元件 | 做法 |
 |---|---|
 | **Fluent Bit** | 以 DaemonSet 在每個節點跑一份,讀取容器的 stdout/stderr 日誌檔,轉送出去 |
-| **Prometheus** | 以**拉取(pull)**方式,定期去各目標的 `/metrics` 端點抓數字,存成時間序列;用 PromQL 查詢 |
+| **Prometheus** | 以 **拉取(pull)** 方式,定期去各目標的 `/metrics` 端點抓數字,存成時間序列;用 PromQL 查詢 |
 | **OpenSearch** | 可水平擴充的搜尋引擎,擅長全文檢索,適合存日誌與追蹤 |
 | **kube-state-metrics** | 把 Kubernetes 物件的狀態(例如 Pod 重啟次數)轉成指標 |
 

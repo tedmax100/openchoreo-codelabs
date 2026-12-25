@@ -267,7 +267,7 @@ kubectl get componentrelease -n default
 </code></pre>
 <p>這些資源位於類似 <code>dp-default-default-development-*</code> 的 namespace,而不是 <code>default</code>。</p>
 <h2 is-upgraded>深度解析:Data Plane 的底層架構與運作機制</h2>
-<p>常有人疑惑：「Data Plane 是儲存資料的資料庫嗎？」答案是：<strong>不是！</strong> 在網路與 Kubernetes 語境中,「Data」指的是「使用者的業務數據封包(Payload Data)」。Data Plane 實質上是**「API 智慧引流閘道 + 業務容器執行期」**的集合體。它透過 Envoy 閘道知道如何將外部請求路徑精準路由至對應服務,並真正承載所有微服務 Pod 的運算執行。</p>
+<p>常有人疑惑：「Data Plane 是儲存資料的資料庫嗎？」答案是：<strong>不是！</strong> 在網路與 Kubernetes 語境中,「Data」指的是「使用者的業務數據封包(Payload Data)」。Data Plane 實質上是 <strong>「API 智慧引流閘道 + 業務容器執行期」</strong> 的集合體。它透過 Envoy 閘道知道如何將外部請求路徑精準路由至對應服務,並真正承載所有微服務 Pod 的運算執行。</p>
 <p>在底層架構上,OpenChoreo 採用了<strong>雙層命名空間(Two-Tier Namespaces)與反向代理閘道</strong>架構:</p>
 <h3 is-upgraded>1. 平台中樞命名空間: <code>openchoreo-data-plane</code></h3>
 <p>查看 Data Plane 基礎設施元件:</p>
@@ -292,7 +292,7 @@ kubectl get componentrelease -n default
 </td><td colspan="1" rowspan="1"><p>在多叢集環境中負責遠端資料平面的指令路由與安全通道轉發。</p>
 </td></tr>
 </table>
-<h3 is-upgraded>2. 業務執行隔離命名空間: <code>dp-<namespace>-<project>-<environment>-<hash></code></h3>
+<h3 is-upgraded>2. 業務執行隔離命名空間: <code>dp-&lt;namespace&gt;-&lt;project&gt;-&lt;environment&gt;-&lt;hash&gt;</code></h3>
 <p>開發者在 Control Plane 的 <code>default</code> 命名空間宣告 Component,但<strong>真正的業務 Pod 絕不會跑在 Control Plane</strong>。平台會自動開闢隔離命名空間:</p>
 <pre><code language="language-bash" class="language-bash">kubectl get all,httproute,networkpolicy -n dp-default-default-development-f8e58905
 </code></pre>

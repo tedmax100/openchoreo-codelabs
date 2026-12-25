@@ -195,7 +195,7 @@ spec:
 <h3 is-upgraded>多叢集實體隔離機制</h3>
 <ul>
 <li><strong>單一控制台,多個資料叢集</strong>: 在多叢集企業環境中,<code>development</code> 可以指向測試叢集,而 <code>production</code> 指向實體隔離的生產專用 EKS/GKE 叢集(<code>ClusterDataPlane</code>)。</li>
-<li><strong>命名空間自動微隔離</strong>: 當 ReleaseBinding 生效時,OpenChoreo 控制器會透過 <code>cluster-agent</code> 在對應的 Data Plane 上自動開闢專屬命名空間:<code>dp-<namespace>-<project>-<environment>-<hash></code>(例如本課實測的 <code>dp-default-default-development-f8e58905</code>),確保不同環境的 Pod 具備嚴格的網路與資源邊界。</li>
+<li><strong>命名空間自動微隔離</strong>: 當 ReleaseBinding 生效時,OpenChoreo 控制器會透過 <code>cluster-agent</code> 在對應的 Data Plane 上自動開闢專屬命名空間:<code>dp-&lt;namespace&gt;-&lt;project&gt;-&lt;environment&gt;-&lt;hash&gt;</code>(例如本課實測的 <code>dp-default-default-development-f8e58905</code>),確保不同環境的 Pod 具備嚴格的網路與資源邊界。</li>
 <li><strong>閘道與觀測平面自動綁定</strong>: 查看 <code>kubectl get clusterdataplane default -o yaml</code>,你會發現 Data Plane 不僅配置了 Envoy Proxy 監聽埠(<code>19080</code>),還宣告了 <code>observabilityPlaneRef</code>,自動將該資料平面的日誌與指標接入中樞。</li>
 </ul>
 <h3 is-upgraded>實戰拆解：<code>ClusterDataPlane</code> 核心規格與心跳機制</h3>

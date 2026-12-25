@@ -137,7 +137,7 @@
 </td><td colspan="1" rowspan="1"><p>以 DaemonSet 在每個節點跑一份,讀取容器的 stdout/stderr 日誌檔,轉送出去</p>
 </td></tr>
 <tr><td colspan="1" rowspan="1"><p><strong>Prometheus</strong></p>
-</td><td colspan="1" rowspan="1"><p>以**拉取(pull)**方式,定期去各目標的 <code>/metrics</code> 端點抓數字,存成時間序列;用 PromQL 查詢</p>
+</td><td colspan="1" rowspan="1"><p>以 <strong>拉取(pull)</strong> 方式,定期去各目標的 <code>/metrics</code> 端點抓數字,存成時間序列;用 PromQL 查詢</p>
 </td></tr>
 <tr><td colspan="1" rowspan="1"><p><strong>OpenSearch</strong></p>
 </td><td colspan="1" rowspan="1"><p>可水平擴充的搜尋引擎,擅長全文檢索,適合存日誌與追蹤</p>
@@ -448,7 +448,7 @@ curl -s localhost:19090/api/v1/query \
 </td><td colspan="1" rowspan="1"><p><code>kube_pod_container_status_restarts_total{pod=~"obs-demo.*"}</code></p>
 </td></tr>
 </table>
-<p>Positive : Data Plane 的 namespace 名稱(<code>dp-<namespace>-<project>-<environment>-<雜湊></code>)可用 <code>kubectl get ns | grep dp-</code> 查到,每台叢集的雜湊不同。</p>
+<p>Positive : Data Plane 的 namespace 名稱(<code>dp-&lt;namespace&gt;-&lt;project&gt;-&lt;environment&gt;-&lt;雜湊&gt;</code>)可用 <code>kubectl get ns | grep dp-</code> 查到,每台叢集的雜湊不同。</p>
 
 
       </google-codelab-step>

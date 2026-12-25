@@ -35,7 +35,7 @@ Duration: 8
 | 重複執行 | 可能多啟動一次 | 結果相同,安全 |
 | 出狀況 | 你必須自己發現並處理 | 系統自己補回來 |
 
-Kubernetes 是宣告式的:你描述**期望狀態(desired state)**,系統負責讓**實際狀態(actual state)**追上它。
+Kubernetes 是宣告式的:你描述**期望狀態(desired state)**,系統負責讓 **實際狀態(actual state)** 追上它。
 
 ### 調和迴圈(Reconciliation Loop)
 

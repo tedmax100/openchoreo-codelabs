@@ -101,7 +101,7 @@
 <p>OpenChoreo 在 <strong>Data Plane</strong> 實踐了嚴格的「零信任(Zero Trust)」治理原則:</p>
 <ul>
 <li><strong>南北向流量(外部進出)</strong>: 只有宣告 <code>visibility: [external]</code> 的端點,平台才會在 Envoy 閘道配置 <code>HTTPRoute</code>,對外開放存取(如本課的 <code>frontend</code>)。</li>
-<li><strong>東西向流量(內部呼叫)</strong>: 其餘內部微服務端點僅在 Project 內可見,平台會根據 <code>Component.spec.dependencies</code> 自動計算內部 CoreDNS 位址(<code><service>.<namespace>.svc.cluster.local:<port></code>),並注入給呼叫端的環境變數。</li>
+<li><strong>東西向流量(內部呼叫)</strong>: 其餘內部微服務端點僅在 Project 內可見,平台會根據 <code>Component.spec.dependencies</code> 自動計算內部 CoreDNS 位址(<code>&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local:&lt;port&gt;</code>),並注入給呼叫端的環境變數。</li>
 <li><strong>自動 NetworkPolicy 微隔離</strong>: 平台預設套用 Default Deny 政策。只有在宣告依賴時,控制器才會自動在 Data Plane 生成允許通訊的 <code>NetworkPolicy</code> 規則。如果 <code>frontend</code> 試圖直連未宣告的內部服務,封包會在核心層被直接丟棄。</li>
 </ul>
 <h2 is-upgraded>有狀態與無狀態</h2>
@@ -218,7 +218,7 @@ spec:
 <pre><code language="language-bash" class="language-bash">kubectl get ns | grep dp-default-gcp
 </code></pre>
 <p>預期有 development、staging、production 三個 namespace。</p>
-<p>Negative : namespace 名稱會被截短成 <code>dp-default-gcp-microserv-<環境>-<雜湊></code>(Project 名稱太長),不要用猜的,用 <code>kubectl get ns | grep dp-default-gcp</code> 查。</p>
+<p>Negative : namespace 名稱會被截短成 <code>dp-default-gcp-microserv-&lt;環境&gt;-&lt;雜湊&gt;</code>(Project 名稱太長),不要用猜的,用 <code>kubectl get ns | grep dp-default-gcp</code> 查。</p>
 
 
       </google-codelab-step>
@@ -315,7 +315,7 @@ kubectl get deploy -n $NS -l openchoreo.dev/component=frontend \
 kubectl get deploy -n $NS -l openchoreo.dev/component=cart \
   -o jsonpath=&#39;{.items[0].spec.template.spec.containers[0].env}{&#34;\n&#34;}&#39;
 </code></pre>
-<p>預期 frontend 看到 <code>CART_SERVICE_ADDR=cart.<namespace>.svc.cluster.local:7070</code> 這類位址;cart 的 <code>REDIS_ADDR</code> 用 <code>secretKeyRef</code> 指向 Redis 的連線字串 Secret,<strong>密碼不會出現在 Deployment 裡</strong>。</p>
+<p>預期 frontend 看到 <code>CART_SERVICE_ADDR=cart.&lt;namespace&gt;.svc.cluster.local:7070</code> 這類位址;cart 的 <code>REDIS_ADDR</code> 用 <code>secretKeyRef</code> 指向 Redis 的連線字串 Secret,<strong>密碼不會出現在 Deployment 裡</strong>。</p>
 <p>Positive : 這就是平台抽象的價值:位址、Secret 的名稱與 key 全由平台管理。開發者換環境時,不需要改任何一個 URL。</p>
 
 
@@ -402,7 +402,7 @@ for svc in checkout currency email frontend payment productcatalog recommendatio
     {\&#34;op\&#34;:\&#34;add\&#34;,\&#34;path\&#34;:\&#34;/spec/container/env/-\&#34;,\&#34;value\&#34;:{\&#34;key\&#34;:\&#34;ENABLE_TRACING\&#34;,\&#34;value\&#34;:\&#34;1\&#34;}}]&#34;
 done
 </code></pre>
-<p>Negative : <strong>環境變數在 ConfigMap 裡,Pod 不會自動重啟。</strong> 修改後 ConfigMap 名稱沒變,所以 Deployment 不會滾動更新,新環境變數不會生效。需要手動重啟:<code>kubectl rollout restart deploy -n $NS -l openchoreo.dev/component=<服務></code>。</p>
+<p>Negative : <strong>環境變數在 ConfigMap 裡,Pod 不會自動重啟。</strong> 修改後 ConfigMap 名稱沒變,所以 Deployment 不會滾動更新,新環境變數不會生效。需要手動重啟:<code>kubectl rollout restart deploy -n $NS -l openchoreo.dev/component=&lt;服務&gt;</code>。</p>
 <p>重啟、打幾次流量後,查看 OpenSearch(帳密與 port-forward 見第 7 課):</p>
 <pre><code language="language-bash" class="language-bash">curl -sk -u &#34;$U:$P&#34; &#34;https://localhost:19200/_cat/indices?h=index,docs.count&#34; | grep otel
 </code></pre>
@@ -432,7 +432,7 @@ kubectl delete -f $R/gcp-microservice-demo-project.yaml
 </ol>
 <h2 is-upgraded>參考答案</h2>
 <ol type="1">
-<li>在 Workload 宣告對 cart grpc 端點的 dependency,平台計算出位址並注入環境變數(格式如 <code>cart.<ns>.svc.cluster.local:7070</code>)。</li>
+<li>在 Workload 宣告對 cart grpc 端點的 dependency,平台計算出位址並注入環境變數(格式如 <code>cart.&lt;ns&gt;.svc.cluster.local:7070</code>)。</li>
 <li>連線字串屬於敏感資訊,放在 Secret 並以參照注入,不會明文出現在 Deployment 裡。</li>
 <li>症狀 → 錯誤碼與連接埠(3550 = productcatalog)→ 呼叫端日誌 → 被呼叫端狀態(0/0、無 endpoints)→ 找出誰改了什麼(ReleaseBinding 的 replicas)。</li>
 <li>環境變數在 ConfigMap 裡,ConfigMap 名稱沒變所以 Deployment 不會滾動更新,Pod 不會自動重讀。</li>

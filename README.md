@@ -32,7 +32,7 @@ go install github.com/googlecodelabs/tools/claat@latest
 ./build.sh
 ```
 
-`build.sh` 會:檢查 callout 格式 → `claat export` → 套用 DevSite 主題 → 依 `tutorials/*.md` 重新產生首頁(`build_index.py` + `index.template.html`)。
+`build.sh` 會:檢查 callout 格式 → `claat export` → 跳脫行內程式碼的 `<`、`>`(`fix_inline_code.py`)→ 套用 DevSite 主題 → 依 `tutorials/*.md` 重新產生首頁(`build_index.py` + `index.template.html`)。
 
 ### 匯出 PDF
 

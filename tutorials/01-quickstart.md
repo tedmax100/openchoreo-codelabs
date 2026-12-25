@@ -71,7 +71,7 @@ Duration: 8
 
 ### 解法:平台工程與內部開發者平台
 
-**平台工程(Platform Engineering)** 的想法是:成立一個「平台團隊」,把公司的最佳實務包成產品,讓開發者**自助(self-service)**使用。這個產品就叫 **內部開發者平台(Internal Developer Platform,IDP)**。
+**平台工程(Platform Engineering)** 的想法是:成立一個「平台團隊」,把公司的最佳實務包成產品,讓開發者 **自助(self-service)** 使用。這個產品就叫 **內部開發者平台(Internal Developer Platform,IDP)**。
 
 可以這樣類比:
 

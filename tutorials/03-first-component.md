@@ -257,7 +257,7 @@ kubectl get deployment,svc,httproute -A -l openchoreo.dev/component=my-greeter
 ### 深度解析:Data Plane 的底層架構與運作機制
 
 常有人疑惑：「Data Plane 是儲存資料的資料庫嗎？」答案是：**不是！**
-在網路與 Kubernetes 語境中,「Data」指的是「使用者的業務數據封包(Payload Data)」。Data Plane 實質上是**「API 智慧引流閘道 + 業務容器執行期」**的集合體。它透過 Envoy 閘道知道如何將外部請求路徑精準路由至對應服務,並真正承載所有微服務 Pod 的運算執行。
+在網路與 Kubernetes 語境中,「Data」指的是「使用者的業務數據封包(Payload Data)」。Data Plane 實質上是 **「API 智慧引流閘道 + 業務容器執行期」** 的集合體。它透過 Envoy 閘道知道如何將外部請求路徑精準路由至對應服務,並真正承載所有微服務 Pod 的運算執行。
 
 在底層架構上,OpenChoreo 採用了**雙層命名空間(Two-Tier Namespaces)**與**反向代理閘道**架構:
 
