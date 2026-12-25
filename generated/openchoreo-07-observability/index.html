@@ -289,7 +289,7 @@ helm upgrade --install observability-metrics-prometheus \
   --namespace openchoreo-observability-plane --version 0.6.0 --reuse-values \
   --set fluent-bit.enabled=true --set fluentBitCustomizations.clusterInstance=openchoreo
 </code></pre>
-<p>Kubernetes 事件收集(<code>observability-events-otel-collector</code>,版本 0.1.2)的完整 values 較長,請直接複製<a href="https://openchoreo.dev/docs/getting-started/try-it-out/on-k3d-locally/" target="_blank">官方文件</a>的 Step 7.9。</p>
+<p>Kubernetes 事件收集(<code>observability-events-otel-collector</code>,版本 0.1.2)的完整 values 較長,請直接複製<a href="https://openchoreo.dev/docs/getting-started/try-it-out/on-k3d-locally/" target="_blank">官方文件</a>的 Step 7.9。官方 v1.3.x 文件指定的就是 0.1.2;較新的 0.2.0 增加了自訂 processor 的設定,本課未測試。</p>
 <h2 is-upgraded>7. 向控制平面註冊並連結</h2>
 <pre><code language="language-bash" class="language-bash">kubectl wait -n openchoreo-observability-plane \
   --for=condition=Ready certificate/cluster-agent-observabilityplane-tls --timeout=300s
@@ -360,8 +360,11 @@ curl -sk -u &#34;$U:$P&#34; &#34;https://localhost:19200/_cat/indices?h=index,do
 <tr><td colspan="1" rowspan="1"><p><code>k8s-events-YYYY-MM-DD</code></p>
 </td><td colspan="1" rowspan="1"><p>Kubernetes 事件</p>
 </td></tr>
+<tr><td colspan="1" rowspan="1"><p><code>audit-logs-YYYY-MM-DD</code></p>
+</td><td colspan="1" rowspan="1"><p>OpenChoreo 平台的審計日誌(有操作紀錄後才會出現)</p>
+</td></tr>
 <tr><td colspan="1" rowspan="1"><p><code>security-auditlog-*</code></p>
-</td><td colspan="1" rowspan="1"><p>稽核日誌</p>
+</td><td colspan="1" rowspan="1"><p>OpenSearch 自身的安全稽核日誌,與 OpenChoreo 的審計日誌無關</p>
 </td></tr>
 </table>
 <p>查詢某個 Component 的日誌。OpenChoreo 會把 Pod 的標籤(<code>openchoreo.dev/component</code> 等)原樣附到每筆日誌上,點會被轉成底線:</p>
@@ -439,6 +442,28 @@ curl -s localhost:19090/api/v1/query \
       <google-codelab-step label="追蹤與事件" duration="5">
         <h2 is-upgraded>事件</h2>
 <p>Kubernetes 事件(Pod 排程、拉取映像失敗...)被寫進 <code>k8s-events-*</code> 索引,適合排查「為什麼 Pod 起不來」。</p>
+<p>為什麼不直接用 <code>kubectl get events</code>?因為 API server 預設只保留事件約<strong>一小時</strong>,等到有人開始調查,關鍵的事件往往已經消失。</p>
+<p><code>events-collector</code> 是專門為此打造的 OpenTelemetry Collector,管線分成三段:</p>
+<table>
+<tr><td colspan="1" rowspan="1"><p>階段</p>
+</td><td colspan="1" rowspan="1"><p>元件</p>
+</td><td colspan="1" rowspan="1"><p>做什麼</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>收集</p>
+</td><td colspan="1" rowspan="1"><p><code>k8s_events</code> receiver</p>
+</td><td colspan="1" rowspan="1"><p>監看整個叢集的事件,把每個事件轉成一筆日誌紀錄</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>補標籤(enrich)</p>
+</td><td colspan="1" rowspan="1"><p><code>k8seventenrich</code> processor</p>
+</td><td colspan="1" rowspan="1"><p>查出事件所指的物件,附上它的 label 與 owner</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p>匯出</p>
+</td><td colspan="1" rowspan="1"><p><code>batch</code> processor 與 exporter</p>
+</td><td colspan="1" rowspan="1"><p>批次寫進 OpenSearch</p>
+</td></tr>
+</table>
+<p>事件會指向 Pod、Deployment、ReplicaSet、Job 等多種物件,不能像 span 那樣只靠來源 Pod 對應,所以需要 <code>k8seventenrich</code> 這個自訂 processor。補上 <code>openchoreo.dev/component</code> 等標籤後,才能依 Component 與環境查詢事件。</p>
+<p>設計細節可參考 <a href="https://opentelemetry.io/blog/2026/openchoreo-tracing-and-k8s-events/" target="_blank">OpenTelemetry 官方部落格的介紹</a>。</p>
 <h2 is-upgraded>追蹤</h2>
 <p>OpenTelemetry Collector 在叢集內開放 OTLP 端點:</p>
 <table>
@@ -471,7 +496,9 @@ curl -s localhost:19090/api/v1/query \
 <h2 is-upgraded>用 MCP 走正門查詢</h2>
 <p>第 10 課會介紹如何用 Client Credentials 取得 token。有了 token,Observer 的 MCP 端點 <code>http://observer.openchoreo.localhost:11080/mcp</code> 就能查詢日誌與指標。實測 <code>query_component_logs</code> 查到了 <code>react-starter</code> 的存取日誌,<code>query_resource_metrics</code> 回傳了 CPU 與記憶體的時間序列。細節請見第 10 課。</p>
 <h2 is-upgraded>平台層級審計日誌 (Audit Logs) 與 成本分析 (Cost Insights)</h2>
-<p>Observability Plane 不僅收集應用層的日誌,更透過內建的 <code>events-collector</code> 與 Observer API 收集全系統的<strong>安全審計日誌</strong>與<strong>運算成本指標</strong>。在登入 OpenChoreo 控制台後:</p>
+<p>Observability Plane 不僅收集應用層的日誌,也能透過 Observer API 查詢全系統的<strong>安全審計日誌</strong>與<strong>運算成本指標</strong>。</p>
+<p>審計紀錄由 <code>openchoreo-api</code> 與 <code>observer</code> 寫進自己的容器日誌,再由 Fluent Bit 分流到獨立的 <code>audit-logs-*</code> 索引,這就是安裝日誌模組時 <code>auditLogs.enabled=true</code> 的作用。<code>events-collector</code> 只負責 Kubernetes 事件,與審計日誌無關。</p>
+<p>在登入 OpenChoreo 控制台後:</p>
 <h3 is-upgraded>審計日誌 (Audit Logs)</h3>
 <p>在左側導航點選 <strong>Audit Logs</strong>,平台會即時呈現「誰(Actor)、在何時(Time)、對哪一個專案或元件(Resource)、執行了什麼操作(Action,如 <code>create_project</code>、<code>delete_project</code>)以及是否被允許(Result)」,即便是透過 MCP AI 代理執行的操作,也會被忠實記錄供企業合規稽核:</p>
 <p class="image-container"><img alt="OpenChoreo 平台安全審計日誌檢視" src="img/d5340d25be05b1b6.png"></p>

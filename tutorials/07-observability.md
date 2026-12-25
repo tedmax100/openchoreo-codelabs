@@ -255,7 +255,7 @@ helm upgrade observability-logs-opensearch \
   --set fluent-bit.enabled=true --set fluentBitCustomizations.clusterInstance=openchoreo
 ```
 
-Kubernetes 事件收集(`observability-events-otel-collector`,版本 0.1.2)的完整 values 較長,請直接複製[官方文件](https://openchoreo.dev/docs/getting-started/try-it-out/on-k3d-locally/)的 Step 7.9。
+Kubernetes 事件收集(`observability-events-otel-collector`,版本 0.1.2)的完整 values 較長,請直接複製[官方文件](https://openchoreo.dev/docs/getting-started/try-it-out/on-k3d-locally/)的 Step 7.9。官方 v1.3.x 文件指定的就是 0.1.2;較新的 0.2.0 增加了自訂 processor 的設定,本課未測試。
 
 ### 7. 向控制平面註冊並連結
 
@@ -335,7 +335,8 @@ curl -sk -u "$U:$P" "https://localhost:19200/_cat/indices?h=index,docs.count&s=i
 |---|---|
 | `container-logs-YYYY-MM-DD` | 所有容器的 stdout/stderr |
 | `k8s-events-YYYY-MM-DD` | Kubernetes 事件 |
-| `security-auditlog-*` | 稽核日誌 |
+| `audit-logs-YYYY-MM-DD` | OpenChoreo 平台的審計日誌(有操作紀錄後才會出現) |
+| `security-auditlog-*` | OpenSearch 自身的安全稽核日誌,與 OpenChoreo 的審計日誌無關 |
 
 查詢某個 Component 的日誌。OpenChoreo 會把 Pod 的標籤(`openchoreo.dev/component` 等)原樣附到每筆日誌上,點會被轉成底線:
 
@@ -411,6 +412,20 @@ Duration: 5
 
 Kubernetes 事件(Pod 排程、拉取映像失敗…)被寫進 `k8s-events-*` 索引,適合排查「為什麼 Pod 起不來」。
 
+為什麼不直接用 `kubectl get events`?因為 API server 預設只保留事件約**一小時**,等到有人開始調查,關鍵的事件往往已經消失。
+
+`events-collector` 是專門為此打造的 OpenTelemetry Collector,管線分成三段:
+
+| 階段 | 元件 | 做什麼 |
+|---|---|---|
+| 收集 | `k8s_events` receiver | 監看整個叢集的事件,把每個事件轉成一筆日誌紀錄 |
+| 補標籤(enrich) | `k8seventenrich` processor | 查出事件所指的物件,附上它的 label 與 owner |
+| 匯出 | `batch` processor 與 exporter | 批次寫進 OpenSearch |
+
+事件會指向 Pod、Deployment、ReplicaSet、Job 等多種物件,不能像 span 那樣只靠來源 Pod 對應,所以需要 `k8seventenrich` 這個自訂 processor。補上 `openchoreo.dev/component` 等標籤後,才能依 Component 與環境查詢事件。
+
+設計細節可參考 [OpenTelemetry 官方部落格的介紹](https://opentelemetry.io/blog/2026/openchoreo-tracing-and-k8s-events/)。
+
 ### 追蹤
 
 OpenTelemetry Collector 在叢集內開放 OTLP 端點:
@@ -452,7 +467,11 @@ Observer 只服務已通過身分驗證的使用者(入口網站、`occ`、MCP s
 
 ### 平台層級審計日誌 (Audit Logs) 與 成本分析 (Cost Insights)
 
-Observability Plane 不僅收集應用層的日誌,更透過內建的 `events-collector` 與 Observer API 收集全系統的**安全審計日誌**與**運算成本指標**。在登入 OpenChoreo 控制台後:
+Observability Plane 不僅收集應用層的日誌,也能透過 Observer API 查詢全系統的**安全審計日誌**與**運算成本指標**。
+
+審計紀錄由 `openchoreo-api` 與 `observer` 寫進自己的容器日誌,再由 Fluent Bit 分流到獨立的 `audit-logs-*` 索引,這就是安裝日誌模組時 `auditLogs.enabled=true` 的作用。`events-collector` 只負責 Kubernetes 事件,與審計日誌無關。
+
+在登入 OpenChoreo 控制台後:
 
 #### 審計日誌 (Audit Logs)
 
