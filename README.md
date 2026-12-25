@@ -34,6 +34,15 @@ go install github.com/googlecodelabs/tools/claat@latest
 
 `build.sh` 會:檢查 callout 格式 → `claat export` → 套用 DevSite 主題 → 依 `tutorials/*.md` 重新產生首頁(`build_index.py` + `index.template.html`)。
 
+### 匯出 PDF
+
+```bash
+./build_pdf.py          # 全部課程 + 合輯,輸出到 pdf/
+./build_pdf.py 07 10    # 只重做第 7、10 課,再重新合併合輯
+```
+
+讀的是 `generated/` 的 HTML,所以請先執行 `build.sh`。需要 Chrome 131 以上與 `poppler-utils`。`pdf/` 不進版控。
+
 ## 目錄
 
 ```
