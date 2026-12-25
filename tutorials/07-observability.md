@@ -112,7 +112,6 @@ Duration: 4
 | **Fluent Bit** | DaemonSet,收集每個節點上容器的日誌 |
 | **OpenSearch** | 儲存日誌、事件(與追蹤) |
 | **Prometheus + kube-state-metrics** | 收集指標 |
-
 | **OpenTelemetry Collector** | 接收 OTLP 追蹤(gRPC 4317 / HTTP 4318) |
 | **events-collector** | 把 Kubernetes 事件寫進 OpenSearch |
 | **logs / metrics / tracing adapter** | 把各後端包成統一的查詢介面 |

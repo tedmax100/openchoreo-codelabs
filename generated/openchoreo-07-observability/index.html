@@ -176,8 +176,22 @@
 <tr><td colspan="1" rowspan="1"><p><strong>Prometheus + kube-state-metrics</strong></p>
 </td><td colspan="1" rowspan="1"><p>收集指標</p>
 </td></tr>
+<tr><td colspan="1" rowspan="1"><p><strong>OpenTelemetry Collector</strong></p>
+</td><td colspan="1" rowspan="1"><p>接收 OTLP 追蹤(gRPC 4317 / HTTP 4318)</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><strong>events-collector</strong></p>
+</td><td colspan="1" rowspan="1"><p>把 Kubernetes 事件寫進 OpenSearch</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><strong>logs / metrics / tracing adapter</strong></p>
+</td><td colspan="1" rowspan="1"><p>把各後端包成統一的查詢介面</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><strong>Observer</strong></p>
+</td><td colspan="1" rowspan="1"><p>對外的查詢 API,需要 OAuth token</p>
+</td></tr>
+<tr><td colspan="1" rowspan="1"><p><strong>cluster-agent</strong></p>
+</td><td colspan="1" rowspan="1"><p>與控制平面通訊</p>
+</td></tr>
 </table>
-<p>| <strong>OpenTelemetry Collector</strong> | 接收 OTLP 追蹤(gRPC 4317 / HTTP 4318) | | <strong>events-collector</strong> | 把 Kubernetes 事件寫進 OpenSearch | | <strong>logs / metrics / tracing adapter</strong> | 把各後端包成統一的查詢介面 | | <strong>Observer</strong> | 對外的查詢 API,需要 OAuth token | | <strong>cluster-agent</strong> | 與控制平面通訊 |</p>
 <p>資料流向:</p>
 <pre><code>容器 stdout ─▶ Fluent Bit ─▶ OpenSearch ─▶ logs-adapter ┐
 cAdvisor/kube-state ─▶ Prometheus ─▶ metrics-adapter    ├─▶ Observer ─▶ Backstage / occ / MCP
