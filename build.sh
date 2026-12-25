@@ -7,6 +7,7 @@ CLAAT=${CLAAT:-$(command -v claat || echo "$HOME/go/bin/claat")}
 python3 lint_callouts.py tutorials/*.md
 mkdir -p generated
 cp -r claat-public generated/
-for f in tutorials/*.md; do "$CLAAT" export -o generated "$f" | tail -1; done
+# -prefix ..:讓頁面載入 generated/claat-public(含自訂主題),而不是 storage.googleapis.com 的原版
+for f in tutorials/*.md; do "$CLAAT" export -prefix .. -o generated "$f" | tail -1; done
 python3 apply_devsite_theme.py > /dev/null
 python3 build_index.py
